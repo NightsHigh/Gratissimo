@@ -1,0 +1,41 @@
+# Render Blueprint for the Express API in /API.
+# The Vue frontend in /Gratissimo is deployed on Netlify (see netlify.toml).
+#
+# Free plan: the filesystem is not persistent, so the SQLite database is recreated
+# and seeded on every start (deploy, restart, or wake-up after 15 idle minutes).
+# Data created by users is lost at that point.
+#
+# To keep data: switch the plan to a paid one (e.g. starter), uncomment the disk
+# below and point DATABASE_URL at it: file:/var/data/gratissimo.db
+# start:prod only seeds an empty database, so nothing else has to change.
+
+services:
+  - type: web
+    name: gratissimo-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: API
+    # devDependencies are needed at runtime: tsx runs the server and prisma runs the migrations
+    buildCommand: npm install --include=dev && npx prisma generate
+    # Migrations and seeding run at start, not in the build: on the free plan the
+    # database must be rebuilt on every start, and a disk is only reachable at runtime.
+    startCommand: npm run start:prod
+    healthCheckPath: /api/regions
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        value: file:./prod.db
+      - key: TOKEN_ACCESS_KEY
+        generateValue: true
+      - key: TOKEN_ACCESS_EXPIRATION_SECS
+        value: "3600"
+      - key: TOKEN_REFRESH_KEY
+        generateValue: true
+      - key: TOKEN_REFRESH_EXPIRATION_SECS
+        value: "86400"
+    # disk:
+    #   name: gratissimo-data
+    #   mountPath: /var/data
+    #   sizeGB: 1
