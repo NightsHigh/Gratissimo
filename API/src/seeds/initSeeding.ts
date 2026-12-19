@@ -10,6 +10,12 @@ import { testimonySeed } from "./testimonySeed";
 import { prisma } from "../lib/prisma";
 
 async function initSeeding() {
+  // a database that already has data is never seeded twice.
+  if (process.argv.includes("--if-empty") && (await prisma.region.count()) > 0) {
+    console.log("Database already has data, skipping seeds");
+    return;
+  }
+
   console.log("Running seeds...");
   await userSeed();
   await jobCategorySeed();

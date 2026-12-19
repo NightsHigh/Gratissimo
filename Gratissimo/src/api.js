@@ -1,4 +1,5 @@
-const API_BASE = import.meta.env.VITE_API_URL
+// Strip a trailing slash from the API URL, so "https://api.example.com/" does not turn into "...com//api".
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '')
 
 const ACCESS_TOKEN = 'gratissimo_access'
 const REFRESH_TOKEN = 'gratissimo_refresh'
@@ -120,6 +121,10 @@ export async function logout() {
 // To access the information of the user. 
 export async function verifySession() {
   const users = await request('/users', { needsLogin: true })
+
+  // The token can still be valid after the user is gone (fx the database was reset),
+  // so treat an empty answer as not logged in.
+  if (!users[0]) throw new Error('Brugeren findes ikke længere.')
 
   return users[0]
 }

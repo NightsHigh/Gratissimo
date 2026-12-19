@@ -13,7 +13,9 @@
     "generate": "prisma generate",
     "migrate": "prisma migrate dev --name init",
     "seed": "tsx src/seeds/initSeeding.ts",
+    "seed:if-empty": "tsx src/seeds/initSeeding.ts --if-empty",
     "start": "tsx src/index.ts",
+    "start:prod": "prisma migrate deploy && npm run seed:if-empty && npm start",
     "dev": "tsx watch src/index.ts"
   },
   "dependencies": {
